@@ -8,7 +8,7 @@
 
  ## Claude Code（CLI）の場合
 
-<img width="710" height="398" alt="スクリーンショット 2026-02-04 12 09 02" src="https://github.com/user-attachments/assets/0cff6aa5-a218-4079-beaa-4ceea8626768" />
+<img width=100% alt="スクリーンショット 2026-02-04 12 09 02" src="https://github.com/user-attachments/assets/0cff6aa5-a218-4079-beaa-4ceea8626768" />
 
  ### 1. マーケットプレイスの追加
 
