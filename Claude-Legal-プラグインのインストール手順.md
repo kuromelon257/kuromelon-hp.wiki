@@ -264,4 +264,93 @@ Claudeも認識している様子
 
 <img width=100% alt="スクリーンショット 2026-02-04 15 48 05" src="https://github.com/user-attachments/assets/336e5c91-3593-4ed5-abcb-c9bad9a4dfd2" />
 
+コマンドを選択して実行してみる
+
+<img width=100% alt="スクリーンショット 2026-02-04 16 17 25" src="https://github.com/user-attachments/assets/8b14762b-eef1-44d3-814d-d72610c343d8" />
+
+プレイブックを根拠に反映されていそう
+
+<img width="1440" height="870" alt="スクリーンショット 2026-02-04 16 18 26" src="https://github.com/user-attachments/assets/fdd832b7-e2c8-43a5-84b3-96fe438ae337" />
+
+## トリアージレポート本文
+
+<html><head></head><body><p><code>triage-nda</code>はスキルではなくコマンドです。コマンドファイルを確認して実行します。コマンドのワークフローに従ってNDAトリアージを実行します。</p>
+<hr>
+<h2>NDA Triage Report</h2>
+<p><strong>Classification</strong>: 🔴 <strong>RED</strong><br>
+<strong>Parties</strong>: 株式会社A（開示者） / 株式会社B（受領者）<br>
+<strong>Type</strong>: Unilateral (receiving) - 片務的NDA<br>
+<strong>Term</strong>: 3年間（終了後も義務存続＝期間不明確）<br>
+<strong>Governing Law</strong>: 記載なし<br>
+<strong>Review Basis</strong>: Playbook + Default Standards</p>
+<hr>
+<h2>Screening Results</h2>
+
+Criterion | Status | Notes
+-- | -- | --
+Mutual Obligations | ⚠️ FLAG | 片務的。業務検討目的なら相互が望ましい
+Definition Scope | ❌ FAIL | 「一切の非公開情報」は過広
+Term | ⚠️ FLAG | 契約期間3年は標準だが、義務存続が永久
+Standard Carveouts | ❌ FAIL | すべて欠如（公知/事前保有/独自開発/第三者取得/法的強制）
+Permitted Disclosures | ❌ FAIL | 従業員・アドバイザーへの開示規定なし
+Return/Destruction | ❌ FAIL | 規定なし
+Residuals | ✅ PASS | 規定なし（問題なし）
+Non-Solicitation | ✅ PASS | なし
+Non-Compete | ✅ PASS | なし
+Injunctive Relief | ✅ PASS | 予定損害賠償なし
+Governing Law | ❌ FAIL | 記載なし
+Liability Cap | ⚠️ FLAG | $2M（プレイブック: $1M〜$2MはYellow）
+
+
+<hr>
+<h2>Issues Found</h2>
+<h3>Issue 1 — RED: 標準除外条項の欠如</h3>
+<p><strong>What</strong>: 5つの標準除外条項がすべて欠落<br>
+<strong>Risk</strong>:</p>
+<ul>
+<li>独自開発の除外なし → 自社開発製品が相手方由来と主張されるリスク</li>
+<li>法的強制開示の除外なし → 法令順守と契約違反が矛盾する可能性</li>
+</ul>
+<p><strong>Suggested Fix</strong>:</p>
+<pre><code>ただし、以下の情報は秘密情報に含まれない：
+(1) 開示時点で既に公知であった情報
+(2) 受領者が開示前から適法に保有していた情報
+(3) 受領者が秘密情報を使用せず独自に開発した情報
+(4) 第三者から守秘義務なく適法に取得した情報
+(5) 法令、規則または法的手続により開示が要求される情報
+</code></pre>
+<h3>Issue 2 — RED: 秘密保持義務の永久存続</h3>
+<p><strong>What</strong>: 「本契約終了後も存続」に期限がない<br>
+<strong>Risk</strong>: 永久の秘密保持義務は不合理で執行困難<br>
+<strong>Suggested Fix</strong>: 「本契約終了後5年間」または「営業秘密については秘密性が維持される期間」</p>
+<h3>Issue 3 — RED: 秘密情報の定義が過広</h3>
+<p><strong>What</strong>: 「その他一切の非公開情報」<br>
+<strong>Risk</strong>: 公知情報や独自開発情報まで含みうる<br>
+<strong>Suggested Fix</strong>: マーキング要件を追加、または「合理的に秘密と認識される情報」に限定</p>
+<h3>Issue 4 — YELLOW: 損害賠償上限</h3>
+<p><strong>What</strong>: $2M<br>
+<strong>Risk</strong>: プレイブック基準（$1M標準）を超過<br>
+<strong>Suggested Fix</strong>: $1Mへの引き下げ交渉</p>
+<hr>
+<h2>Recommendation</h2>
+<p><strong>署名不可。フル法務レビューが必要です。</strong></p>
+<p>自社標準NDAでのカウンタープロポーザルを推奨します。</p>
+<hr>
+<h2>Next Steps</h2>
+<ol>
+<li>法務担当者に本レポートを共有し、フルレビューを依頼</li>
+<li>自社標準NDAでのカウンタープロポーザルを準備</li>
+<li>上記除外条項・期間の修正を交渉ポイントとして提示</li>
+<li>相互NDAへの変更を検討</li>
+</ol>
+<hr>
+<p><strong>注意</strong>: 本分析はスクリーニングツールであり、法的助言ではありません。不明な点は法務担当者にご確認ください。</p></body></html>
+
+ここまで
+
+### 所感
+
+- これ「ほんとにプラグインを使用した回答なのか？」気になった。UIからやったので使用されてはいそう
+- レポートの内容が毎回変わるのがやりづらい、決まったフォーマットではない印象
+
 
