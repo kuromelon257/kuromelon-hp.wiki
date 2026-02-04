@@ -270,7 +270,7 @@ Claudeも認識している様子
 
 プレイブックを根拠に反映されていそう
 
-<img width="1440" height="870" alt="スクリーンショット 2026-02-04 16 18 26" src="https://github.com/user-attachments/assets/fdd832b7-e2c8-43a5-84b3-96fe438ae337" />
+<img width=100% alt="スクリーンショット 2026-02-04 16 18 26" src="https://github.com/user-attachments/assets/fdd832b7-e2c8-43a5-84b3-96fe438ae337" />
 
 ## トリアージレポート本文
 
