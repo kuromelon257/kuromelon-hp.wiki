@@ -242,3 +242,26 @@ NDA.txt
  ## 次のステップ（任意）
 
  `.claude/legal.local.md` を作成して組織の標準ポジション（責任制限、補償条項、IP所有権など）を設定すると、レビュー精度が向上する。
+
+
+
+# 追記
+
+## プレイブックを更新してみる
+
+`202601_法務に関わる書類/.claude/legal.local.md`
+
+```md
+# Legal Playbook Configuration
+
+## Limitation of Liability（責任制限）
+- Standard position: capped at $1M
+- Yellow (要確認): $1M〜$2M
+- Red (エスカレーション): $2M超 または uncapped
+```
+
+Claudeも認識している様子
+
+<img width=100% alt="スクリーンショット 2026-02-04 15 48 05" src="https://github.com/user-attachments/assets/336e5c91-3593-4ed5-abcb-c9bad9a4dfd2" />
+
+
