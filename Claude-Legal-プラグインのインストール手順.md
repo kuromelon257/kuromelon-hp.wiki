@@ -41,7 +41,7 @@
 
  [claude.com/plugins/legal](https://claude.com/plugins/legal) を開く。
 
-<img width="1407" height="555" alt="スクリーンショット 2026-02-04 12 10 32" src="https://github.com/user-attachments/assets/c5b028e6-f5f2-47e4-93d7-3135f4088170" />
+<img width=100% alt="スクリーンショット 2026-02-04 12 10 32" src="https://github.com/user-attachments/assets/c5b028e6-f5f2-47e4-93d7-3135f4088170" />
 
  ### 2. インストール
 
@@ -49,25 +49,25 @@
 
  以上。（CLI版のようなマーケットプレイス登録は不要）
 
-<img width="636" height="696" alt="スクリーンショット 2026-02-04 12 10 52" src="https://github.com/user-attachments/assets/87e0259e-ee83-49d1-b03f-0f98c04717b4" />
+<img width=100% alt="スクリーンショット 2026-02-04 12 10 52" src="https://github.com/user-attachments/assets/87e0259e-ee83-49d1-b03f-0f98c04717b4" />
 
-<img width="852" height="616" alt="スクリーンショット 2026-02-04 12 11 25" src="https://github.com/user-attachments/assets/9cf4abe1-4ca1-4cc0-adee-2efb16075b54" />
+<img width=100% alt="スクリーンショット 2026-02-04 12 11 25" src="https://github.com/user-attachments/assets/9cf4abe1-4ca1-4cc0-adee-2efb16075b54" />
 
 失敗した
 
-<img width="901" height="579" alt="スクリーンショット 2026-02-04 12 12 50" src="https://github.com/user-attachments/assets/80c71991-6223-424e-9fd8-ad886bef06df" />
+<img width=100% alt="スクリーンショット 2026-02-04 12 12 50" src="https://github.com/user-attachments/assets/80c71991-6223-424e-9fd8-ad886bef06df" />
 
 許可をON
-<img width="1440" height="877" alt="スクリーンショット 2026-02-04 12 16 04" src="https://github.com/user-attachments/assets/3abb2c1b-c7df-4b88-8cbf-f7989be972b0" />
+<img width=100% alt="スクリーンショット 2026-02-04 12 16 04" src="https://github.com/user-attachments/assets/3abb2c1b-c7df-4b88-8cbf-f7989be972b0" />
 
 
 ONにしてリトライ
 
-<img width="885" height="633" alt="スクリーンショット 2026-02-04 12 14 52" src="https://github.com/user-attachments/assets/84e67264-e350-43b7-8004-deb014ad90e5" />
+<img width=100% alt="スクリーンショット 2026-02-04 12 14 52" src="https://github.com/user-attachments/assets/84e67264-e350-43b7-8004-deb014ad90e5" />
 
 インストールできた
 
-<img width="1207" height="358" alt="スクリーンショット 2026-02-04 12 15 18" src="https://github.com/user-attachments/assets/bf64586a-0a29-4110-b7cb-3d79c601b45f" />
+<img width=100% alt="スクリーンショット 2026-02-04 12 15 18" src="https://github.com/user-attachments/assets/bf64586a-0a29-4110-b7cb-3d79c601b45f" />
 
 `/legal:triage-nda  NDA.txt` をしてみた
 
@@ -112,7 +112,7 @@ NDA.txt
 受領者：株式会社B
 ```
 
-<img width="1440" height="870" alt="スクリーンショット 2026-02-04 12 18 01" src="https://github.com/user-attachments/assets/def591e7-a5fc-47b8-bec7-dc165802ed31" />
+<img width=100% alt="スクリーンショット 2026-02-04 12 18 01" src="https://github.com/user-attachments/assets/def591e7-a5fc-47b8-bec7-dc165802ed31" />
 
 ## 出力結果
 
