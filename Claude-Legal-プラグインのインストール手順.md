@@ -114,7 +114,10 @@ NDA.txt
 
 <img width="1440" height="870" alt="スクリーンショット 2026-02-04 12 18 01" src="https://github.com/user-attachments/assets/def591e7-a5fc-47b8-bec7-dc165802ed31" />
 
-```html
+## 出力結果
+
+---
+
 <html><head></head><body><p>NDAのトリアージを行います。まずファイルを確認し、ローカル設定があればそちらも確認します。## NDA Triage Report</p>
 <p><strong>Classification</strong>: 🔴 <strong>RED — Significant Issues</strong>
 <strong>当事者</strong>: 株式会社A（開示者） ↔ 株式会社B（受領者）
@@ -203,8 +206,10 @@ NDA.txt
 </ol>
 <hr>
 <p>修正版NDAのドラフト作成、または対案となる相互NDAの作成をご希望であればお知らせください。</p></body></html>
-```
- ---
+
+--- 
+
+---
 
  ## 補足：マーケットプレイスの仕組み（CLI版のみ）
 
