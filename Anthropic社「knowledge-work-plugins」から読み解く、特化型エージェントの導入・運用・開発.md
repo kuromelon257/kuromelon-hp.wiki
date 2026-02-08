@@ -369,7 +369,7 @@ Markdownで書かれた業務ナレッジをGitで版管理して、CLIやCowork
 
 一方、サブエージェント呼び出しや `~~category` プレースホルダーはcommand/skill本文には含まれていなかった。問題箇所は限定的なので、Python側でパッチを当てれば実ファイルがそのまま使える。
 
-### コード例：実ファイル読み込み + パッチ
+### コード例：実ファイル読み込み + 追加プロンプト
 
 「PDFの契約書」と「プレイブック（組織の判断基準）」を受け取り、契約レビュー結果を返すAPI。リポジトリをcloneして `legal/` ディレクトリを参照する構成。
 
@@ -378,69 +378,21 @@ from fastapi import FastAPI, UploadFile, Form
 from google import genai
 from google.genai import types
 from pathlib import Path
-import re
 
 app = FastAPI()
 client = genai.Client()  # GOOGLE_API_KEY 環境変数を参照
 
 PLUGIN_DIR = Path("legal")  # git clone したリポジトリの legal/ を指定
 
+# ── Skill + Command を実ファイルから読み込み ──
+SKILL = (PLUGIN_DIR / "skills" / "contract-review" / "SKILL.md").read_text()
+COMMAND = (PLUGIN_DIR / "commands" / "review-contract.md").read_text()
 
-def load_md(path: Path) -> str:
-    """Markdownファイルを読み込み、YAMLフロントマターを除去する"""
-    text = path.read_text()
-    text = re.sub(r"^---\n.*?\n---\n*", "", text, flags=re.DOTALL)
-    return text.strip()
-
-
-def patch_for_api(text: str) -> str:
-    """Claude Code固有の記述をAPI利用向けに書き換える"""
-
-    # (1) ローカルファイル参照 → system instruction内のプレイブックを参照させる
-    #     最も危険な箇所。そのままだとLLMが存在しないファイルを読もうとする
-    text = re.sub(
-        r"Look for .*?local settings.*?\n(?:.*\n)*?.*configuration files\)\.?",
-        "system instructionに組織のプレイブックが含まれている場合、その基準を使用すること。",
-        text,
-        flags=re.IGNORECASE,
-    )
-    text = re.sub(
-        r"check for a configured playbook in the user's local settings.*",
-        "system instructionに組織のプレイブックが含まれているか確認すること。",
-        text,
-        flags=re.IGNORECASE,
-    )
-
-    # (2) ファイルアップロードUI → API前提の記述に
-    text = re.sub(r"- \*\*File upload\*\*:.*\n", "", text)
-    text = re.sub(r"- \*\*URL\*\*:.*\n", "", text)
-    text = re.sub(
-        r"- \*\*Pasted text\*\*:.*\n",
-        "契約書の内容は本メッセージに添付されている。\n",
-        text,
-    )
-
-    # (3) MCP/CLM連携セクションを除去（フォールバックはあるがノイズになる）
-    text = re.sub(
-        r"### Step 8: CLM Routing.*?(?=### Step|## |$)",
-        "",
-        text,
-        flags=re.DOTALL,
-    )
-
-    # (4) CONNECTORS.md参照を除去
-    text = re.sub(r"> If you see unfamiliar.*?CONNECTORS\.md\)\.?\n*", "", text)
-
-    # (5) スラッシュコマンド表記を除去
-    text = re.sub(r"^# /.*\n", "", text, flags=re.MULTILINE)
-    text = re.sub(r"## Invocation\n+```\n/.*?\n```\n*", "", text)
-
-    return text.strip()
-
-
-# ── Skill + Command を実ファイルから読み込み＆パッチ ──
-SKILL = patch_for_api(load_md(PLUGIN_DIR / "skills" / "contract-review" / "SKILL.md"))
-COMMAND = patch_for_api(load_md(PLUGIN_DIR / "commands" / "review-contract.md"))
+# ローカル前提の記述をAPI利用に読み替えるための短い補足
+API_ADJUST = (
+    "この指示はAPI経由で実行される。ローカルファイル参照・UI手順・MCP/CLM連携の指示は、"
+    "システム指示や本メッセージ内の情報で代替すること。"
+)
 
 
 @app.post("/review")
@@ -451,7 +403,7 @@ async def review_contract(
     pdf_bytes = await file.read()
 
     # Skill → system instruction / Playbook → system instructionに追加
-    system = SKILL
+    system = SKILL + "\n\n" + API_ADJUST
     if playbook:
         system += (
             "\n\n## 組織のプレイブック（この基準を優先して判定すること）\n"
@@ -481,14 +433,14 @@ async def review_contract(
 処理の流れは3段階：
 
 **起動時（ファイル読み込み）：**
-1. `load_md()` でリポジトリの `.md` ファイルを読み込み、YAMLフロントマターを除去
-2. `patch_for_api()` でClaude Code固有の5箇所を書き換え
+1. リポジトリの `.md` ファイルをそのまま読み込む
+2. API実行前提の短い補足プロンプト（`API_ADJUST`）を用意する
 
 **リクエスト時（API呼び出し）：**
-3. パッチ済みの **SKILL** をSystem Instructionに設定し、リクエストの **Playbook** があれば追加
-4. パッチ済みの **COMMAND** とPDFをcontentsとしてGemini APIに送信
+3. **SKILL** と補足プロンプトをSystem Instructionに設定し、リクエストの **Playbook** があれば追加
+4. **COMMAND** とPDFをcontentsとしてGemini APIに送信
 
-ポイントは、リポジトリの `.md` ファイルをそのまま使っていること。ドメイン知識（SKILL.md）やワークフロー手順（command .md）の本体には手を入れず、Claude Code固有の「接続部分」だけをPython側でパッチしている。プラグインが更新されたら `git pull` するだけで最新のノウハウが反映される。
+ポイントは、リポジトリの `.md` ファイルをそのまま使っていること。ドメイン知識（SKILL.md）やワークフロー手順（command .md）の本体には手を入れず、「ローカル前提の記述はAPI向けに読み替える」という1〜2行の補足だけを追加している。プラグインが更新されたら `git pull` するだけで最新のノウハウが反映される。
 
 ### SaaSとして拡張するなら
 
