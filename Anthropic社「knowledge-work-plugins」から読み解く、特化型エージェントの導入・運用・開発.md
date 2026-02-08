@@ -2,163 +2,376 @@
 
 1. 何が起きた
 
-2026年、Anthropic（アンソロピック）社は、AIエージェントの社会実装を加速させる画期的なオープンソース・プロジェクト「anthropics/knowledge-work-plugins」を公開しました。これは単なるプロンプト集ではなく、Claudeを「特定の職種に特化したエキスパート」へと変貌させるための、高度に構造化されたエージェント資産群です。
+Anthropic社がオープンソースで「anthropics/knowledge-work-plugins」を公開した。ざっくり言えば、Claudeを法務・財務・営業といった特定職種の実務エージェントに仕立てるためのプラグイン集だ。Claude Coworkでの利用が主な想定だが、Claude Code（CLI）でも使える。
 
-本リポジトリは、主にClaude Coworkでの利用を想定して設計されており、以下の11の専門ドメインをカバーしています。
+カバーしている領域は11個：
 
 1. Productivity（タスク・カレンダー管理）
 2. Sales（見込み客調査・パイプライン分析）
 3. Customer Support（チケット対応・ナレッジベース構築）
-4. Product Management（仕様書作成・ユーザーリサーチ統合）
+4. Product Management（仕様書作成・ユーザーリサーチ）
 5. Marketing（コンテンツ制作・ブランドボイス適用）
 6. Legal（契約レビュー・コンプライアンス）
 7. Finance（財務諸表分析・勘定照合）
 8. Data（SQL生成・統計解析・可視化）
 9. Enterprise Search（社内ドキュメント横断検索）
 10. Bio-research（前臨床研究・文献調査）
-11. Cowork-plugin-management（自社用カスタムプラグイン構築）
+11. Cowork-plugin-management（カスタムプラグイン構築）
 
-社会的インパクト：ホワイトカラー業務の「脅威」と「進化」
-
-このリポジトリの公開は、SaaS企業の株価に影響を与えるほどの衝撃（SaaS stock price impact）を市場に与えました。従来、専門的なワークフローを維持するために多額のライセンス費用を投じていた業界――特に法務、財務、データ集計などの「定型的なナレッジワーク」に依存する業界――は、AIエージェントによる自動化というパラダイムシフトに直面しています。これは「マニュアル作業」の消失を意味すると同時に、組織内の「暗黙知を形式知化（Formalized Tacit Knowledge）」し、AIをチームの一員としてオンボーディングさせる時代の幕開けを告げています。
-
-
-// TODO: 
+何がインパクトだったかというと、SaaS企業の株価が動くレベルの反響があったこと。法務や経理のように「定型的だが専門知識が要る業務」を丸ごとAIエージェントに委ねられる道筋が、具体的なコードとして示された。単に仕事が奪われるという話ではなく、「ベテランの頭の中にある業務ノウハウをMarkdownに書き出してAIに読ませる」という運用モデルが具体的に見えてきたことが本質だと思う。
 
 
 --------------------------------------------------------------------------------
 
 
-2. クイックスタート：環境に応じた導入手順
+2. 実際にLegalプラグインを導入してみた
 
-本プラグイン群は、GUIベースの「Claude Cowork」を主軸としつつ、開発者向けの「Claude Code」とも完全な互換性を持っています。
+ここからは、実際にLegal（法務）プラグインをインストールして動かしてみた記録。Cowork（GUI）とClaude Code（CLI）の両方で試した。
 
-Claude Cowork (Desktop/Web) で使用する場合
+### Claude Code（CLI）の場合
 
-ブラウザまたはデスクトップ版の「Desktop Extensions（デスクトップ拡張機能）」として導入します。
+<img width=100% alt="スクリーンショット 2026-02-04 12 09 02" src="https://github.com/user-attachments/assets/0cff6aa5-a218-4079-beaa-4ceea8626768" />
 
-1. インストール： claude.ai/plugins にアクセス、またはClaude Desktopの [設定] > [拡張機能] から「拡張機能を参照」を選択し、Anthropicレビュー済みのツールセットから目的のプラグイン（例：Legal）をインストールします。
-2. カスタム拡張機能： 独自にカスタマイズしたプラグインを使用する場合は、「詳細設定」の「拡張機能開発者」セクションから、リポジトリをパッケージ化した .mcpb ファイルを読み込みます。
-3. 自動アクティブ化： インストール後は会話の文脈（例：「契約書のドラフトを確認して」）に応じて、関連する「Skill」がバックグラウンドで自動的にトリガーされます。
+CLIは2ステップ。まず「マーケットプレイス」を登録してから、プラグインをインストールする。
 
-Claude Code (CLI) で使用する場合
-
-ターミナル上で動作するClaude Codeでは、以下のコマンドで導入可能です。
-
-# 1. マーケットプレイスを最初に追加
+```bash
+# マーケットプレイスを追加（デフォルトには入っていない）
 claude plugin marketplace add anthropics/knowledge-work-plugins
 
-# 2. 特定のプラグインを個別にインストール
-claude plugin install legal@knowledge-work-plugins
+# プラグインをインストール
+claude plugin install legal
+```
+
+ポイントは、`legal` プラグインはデフォルトの `claude-plugins-official` とは別のリポジトリにあること。先に `marketplace add` しないと `install` で見つからない。ここは最初ちょっと戸惑った。インストール後、Claude Codeを再起動すれば反映される。
+
+### Cowork（Desktop/Web）の場合
+
+Coworkのほうが導入自体はシンプルで、[claude.com/plugins/legal](https://claude.com/plugins/legal) にアクセスしてインストールボタンを押すだけ。CLIのようなマーケットプレイス登録は不要。
+
+<img width=100% alt="スクリーンショット 2026-02-04 12 10 32" src="https://github.com/user-attachments/assets/c5b028e6-f5f2-47e4-93d7-3135f4088170" />
+
+<img width=100% alt="スクリーンショット 2026-02-04 12 10 52" src="https://github.com/user-attachments/assets/87e0259e-ee83-49d1-b03f-0f98c04717b4" />
+
+……と思ったら、一発では通らなかった。
+
+<img width=100% alt="スクリーンショット 2026-02-04 12 12 50" src="https://github.com/user-attachments/assets/80c71991-6223-424e-9fd8-ad886bef06df" />
+
+プラグインに対する許可設定がOFFになっていたのが原因。設定画面で許可をONにしてリトライしたら通った。
+
+<img width=100% alt="スクリーンショット 2026-02-04 12 16 04" src="https://github.com/user-attachments/assets/3abb2c1b-c7df-4b88-8cbf-f7989be972b0" />
+
+<img width=100% alt="スクリーンショット 2026-02-04 12 14 52" src="https://github.com/user-attachments/assets/84e67264-e350-43b7-8004-deb014ad90e5" />
+
+<img width=100% alt="スクリーンショット 2026-02-04 12 15 18" src="https://github.com/user-attachments/assets/bf64586a-0a29-4110-b7cb-3d79c601b45f" />
+
+### NDAを食わせてみる
+
+インストールしただけでは面白くないので、サンプルのNDA（秘密保持契約書）を用意して `/legal:triage-nda` コマンドで分析させてみた。
+
+<img width=100% alt="スクリーンショット 2026-02-04 12 18 01" src="https://github.com/user-attachments/assets/def591e7-a5fc-47b8-bec7-dc165802ed31" />
+
+結果は「RED（署名すべきでない）」。除外規定の欠如、従業員への開示規定なし、返還・破棄条項なし、準拠法の未記載——といったリスクを一覧で指摘してきた。具体的な修正文案まで出してくれるので、法務の一次スクリーニングとしては十分実用的に見える。
+
+ただ気になった点もある。同じNDAを何度か食わせてみたが、出力のフォーマットが毎回微妙に変わる。指摘する項目は概ね同じだが、表の形式やセクションの並びが安定しない。実務で使うならこのあたりの出力安定性はカスタマイズで詰める必要がありそうだ（この話は後述するSkillのカスタマイズの章で触れる）。
 
 
 
 --------------------------------------------------------------------------------
 
 
-3. アーキテクチャの3つの柱：Command, Skill, Connectorの設計思想
+3. プラグインの中身は「ただのMarkdown」だった
 
-本プラグインは「Behavior（振る舞い）」「Expertise（専門知識）」「Connectivity（接続性）」を以下の3要素で実現しています。
+リポジトリを開いて最初に驚いたのは、コードがほぼないこと。プラグインの実体は Command、Skill、Connector の3要素で構成されているのだが、どれもMarkdownかJSONで書かれているだけだ。Legalプラグインのディレクトリ構造を見ると一目瞭然：
 
-Command（コマンド）
+```
+legal/
+├── .claude-plugin/
+│   └── plugin.json           # プラグインの名前・説明（数行のJSON）
+├── .mcp.json                 # 外部ツールの接続先URL
+├── CONNECTORS.md             # 接続先ツールの一覧
+├── commands/                 # スラッシュコマンド（.mdが5つ）
+│   ├── review-contract.md
+│   ├── triage-nda.md
+│   ├── vendor-check.md
+│   ├── brief.md
+│   └── respond.md
+└── skills/                   # ドメイン知識（フォルダごとにSKILL.md）
+    ├── contract-review/
+    │   └── SKILL.md
+    ├── nda-triage/
+    │   └── SKILL.md
+    └── ...（他4つ）
+```
 
-ユーザーが明示的に実行する「スラッシュコマンド」です。/finance:reconciliation のように、特定の専門アクションを即座に開始させるトリガーとなります。
+### Command：「何をどの順番でやるか」の手順書
 
-Skill（スキル）：JITナレッジロードの仕組み
+`/legal:review-contract` のようにスラッシュで呼び出すもの。中身は [`commands/review-contract.md`](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/commands/review-contract.md) というMarkdownファイルで、YAMLフロントマターに説明文、本文にワークフローの手順が書いてある。
 
-専門知識をフォルダ形式でパッケージ化したもので、**「段階的開示（Progressive Disclosure）」**によってコンテキスト窓の最適化（Context Window Optimization）を図ります。
+```markdown
+---
+description: 組織の交渉プレイブックに基づいて契約書をレビューする
+argument-hint: "<契約書ファイルまたはテキスト>"
+---
 
-* 第1段階（メタデータ）： 名前と説明のみを常時ロード（約100トークン）。
-* 第2段階（指示）： タスク発生時に SKILL.md 全体をロード（5,000トークン未満）。
-* 第3段階（追加リソース）： 必要に応じてスクリプトやリファレンスをロード。
+## ワークフロー
 
-Connector（コネクタ）：外部連携のアダプター
+### Step 1: 契約書を受け取る
+### Step 2: 背景情報を聞く
+### Step 3: プレイブックを読み込む
+### Step 4: 条項ごとに分析する
+### Step 5: 逸脱箇所をフラグ付けする（GREEN / YELLOW / RED）
+### Step 6: 修正案（レッドライン）を生成する
+### Step 7: ビジネスインパクトのサマリーを出す
+...
+```
 
-MCP（Model Context Protocol）サーバーを通じて外部ツールに接続します。
+要するに「契約書を受け取れ→背景を聞け→プレイブックを読め→条項ごとに分析しろ→……」という段取りがMarkdownで書かれているだけ。Claudeはこれを読んで、手順通りに動く。
 
-【技術的インサイト：Subagentによるコンテキスト分離】 本プラグインの多くは、複雑なタスクを**Subagent（サブエージェント）**として実行します。Skillsがメインの会話とコンテキストを共有するのに対し、Subagentは「独立したコンテキストウィンドウ」で動作します。これにより、専門タスク中の試行錯誤がメインの会話を「汚染（Contamination）」することを防ぎ、トークン消費効率を劇的に高めています。
+注目したいのは Step 3 の「プレイブックを読み込む」。ここにはこう書かれている：
+
+> ローカル設定（`legal.local.md` 等）から組織の契約レビュー用プレイブックを探す。
+> プレイブックには以下を定義すること：
+> - **標準ポジション**：各主要条項に対する組織の希望条件
+> - **許容範囲**：エスカレーションなしで合意できる範囲
+> - **エスカレーション条件**：シニアカウンセルや外部弁護士のレビューが必要な条件
+>
+> **プレイブックが未設定の場合：** ユーザーに未設定であることを伝え、(1) プレイブック作成を支援する、(2) 一般的な商慣行の基準でレビューを進める、のいずれかを提示する。
+
+つまりCommandの中に「プレイブックを読め、なければ作るのを手伝え」という指示まで入っている。プレイブック自体のテンプレートは [README](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/README.md) に掲載されており、`.claude/legal.local.md` に配置する想定だ。こんな感じ：
+
+```markdown
+# 法務プレイブック設定
+
+## 契約レビューのポジション
+
+### 責任制限（Limitation of Liability）
+- 標準ポジション：支払済み/支払予定額の12ヶ月分を上限とする相互キャップ
+- 許容範囲：6〜24ヶ月分
+- エスカレーション条件：無制限の責任、結果損害の包含
+
+### 補償（Indemnification）
+- 標準ポジション：IP侵害とデータ漏洩に対する相互補償
+- 許容範囲：第三者請求に限定した補償
+- エスカレーション条件：一方的な補償義務、上限なしの補償
+
+### 知的財産
+- 標準ポジション：各当事者が既存IPを保持、顧客データは顧客が所有
+- エスカレーション条件：広範なIP譲渡条項、既存IPへの職務著作規定
+
+### データ保護
+- 標準ポジション：個人データ処理にはDPA（データ処理契約）を要求
+- 要件：再委託先の通知、契約終了時のデータ削除、72時間以内の漏洩通知
+- エスカレーション条件：DPAの提供なし、保護措置のない国外データ移転
+...
+```
+（[出典：legal/README.md](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/README.md)）
+
+このテンプレートを自社の基準に書き換えれば、Claudeがレビュー時にそれを参照して判断するようになる。前章で試したNDAトリアージでも同じ仕組みで、[`commands/triage-nda.md`](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/commands/triage-nda.md) の Step 2 に「`legal.local.md` からNDAスクリーニング基準を読め」という指示がある。
+
+### Skill：「どう判断するか」の専門知識
+
+Commandが「手順」なら、Skillは「知識」。各スキルのフォルダに入っている `SKILL.md` には、その分野の判断基準やドメイン知識が書かれている。
+
+たとえば [`skills/contract-review/SKILL.md`](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/skills/contract-review/SKILL.md) の冒頭はこうだ：
+
+```markdown
+あなたは企業法務チームの契約レビューアシスタントです。
+組織の交渉プレイブックに基づいて契約書を分析し、
+逸脱箇所を特定・重大度分類し、実行可能な修正案を生成します。
+```
+
+このあと、レビュー手順（契約種別の特定→自社の立場の確認→全文通読→条項ごとの分析→全体的なリスク評価）と、逸脱の3段階分類（GREEN：許容範囲 / YELLOW：要交渉 / RED：要エスカレーション）、さらにレッドライン生成のベストプラクティスや交渉優先度フレームワーク（Tier 1: 必須 / Tier 2: 強い希望 / Tier 3: 譲歩候補）まで、法務レビューのノウハウが網羅的に書かれている。
+
+CommandがSkillを参照して動くので、手順と知識が分離されている構造だ。
+
+CommandとSkillの使い分けをまとめるとこう：
+
+| | Command | Skill |
+|---|---|---|
+| 置き場所 | `commands/xxx.md` | `skills/xxx/SKILL.md` |
+| 呼び出し方 | ユーザーが `/legal:xxx` で明示的に実行 | Claudeが文脈に応じて自動で参照 |
+| 中身 | ワークフローの手順 | ドメイン知識・判断基準 |
+| 例えるなら | 業務マニュアルの「手順書」 | ベテラン社員の「ノウハウ集」 |
+
+### Connector：外部ツールとの接続設定
+
+SlackやBox、Jiraなどの外部ツールとの接続を担う。実体はルート直下の [`.mcp.json`](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/.mcp.json) で、MCPサーバーのURLが並んでいるだけ。
+
+```json
+{
+  "mcpServers": {
+    "slack": { "type": "http", "url": "https://mcp.slack.com/mcp" },
+    "box":   { "type": "http", "url": "https://mcp.box.com" },
+    ...
+  }
+}
+```
+
+面白いのは、CommandやSkillの中では `~~cloud storage` や `~~chat` のようなプレースホルダーで外部ツールを参照していること（[CONNECTORS.md](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/CONNECTORS.md) に対応表がある）。「Boxに保存しろ」ではなく「~~cloud storageに保存しろ」と書いてあるので、接続先をEgnyteやSharePointに差し替えてもCommand側の書き換えは不要になっている。
+
+### つまり全部「設定ファイル」
+
+ここまで見てわかるように、プラグインにプログラミング言語で書かれたロジックは一切ない。Markdown（手順と知識）+ JSON（メタデータと接続先）だけで、専門エージェントが成立している。「AIエージェント開発」と聞くと身構えるが、やっていることは業務マニュアルとノウハウ集をMarkdownで書いてフォルダに置いているだけ。
 
 
 --------------------------------------------------------------------------------
 
 
-4. 【実例：Legal】提供されているCommandのリストアップ
+4. Legalプラグインのコマンド一覧と、できること
 
-「Legal（法務）」プラグインには、実務に即した強力なコマンドが含まれています。
+前章でプラグインの構造がわかったところで、Legalプラグインに実際に入っているコマンドを一覧にしておく。
 
-* /legal:review-contract：契約書のドラフトを読み込み、リスクを抽出。
-* /legal:triage-nda：NDAの内容をリスクレベルに応じて分類。
-* /legal:navigate-compliance：規制要件に基づき、社内規定との整合性を確認。
-* /legal:assess-risk：提案された取引に関する潜在的な法的リスクを評価。
-* /legal:prep-meeting：法務関連会議の論点整理と資料準備。
-* /legal:draft-responses：定型的な法務相談に対する回答テンプレートを作成。
+| コマンド | やること |
+|---------|---------|
+| `/legal:review-contract` | 契約書をプレイブック基準でレビューし、逸脱箇所をGREEN/YELLOW/REDで分類 |
+| `/legal:triage-nda` | NDAを受け取り、署名可否をスクリーニング |
+| `/legal:vendor-check` | 特定ベンダーとの既存契約の状況を横断検索 |
+| `/legal:brief` | デイリーサマリーやトピック調査など、法務ブリーフィングを生成 |
+| `/legal:respond` | よくある法務相談（データ主体のリクエスト、NDA依頼等）への定型回答を作成 |
 
+（[出典：legal/commands/](https://github.com/anthropics/knowledge-work-plugins/tree/main/legal/commands)）
 
---------------------------------------------------------------------------------
-
-
-5. 【実例：Legal】Skillの構造とカスタマイズ術
-
-「Legal」プラグインの skills/ フォルダには、法務実務のベストプラクティスがMarkdown形式で凝縮されています。
-
-カスタマイズのヒント：組織資産への昇華
-
-組織の生産性を最大化するには、提供されている SKILL.md を「自社基準」に書き換えることが不可欠です。
-
-* 自社契約基準の追加： 「第X条の損害賠償制限については、必ず当社の標準テンプレート（REFERENCE.md参照）を引用すること」といったルールを追記。
-* 出力の安定化： 自社特有の用語集や法務チェックリストを SKILL.md のリソースとして紐付けることで、AIの出力ブレを最小限に抑えます。
+2章で試した `/legal:triage-nda` はこの中の1つ。どのコマンドも、前章で見た通り「Markdownに書かれた手順」+「SKILL.mdの専門知識」+「プレイブック（`legal.local.md`）の自社基準」の組み合わせで動く。
 
 
 --------------------------------------------------------------------------------
 
 
-6. 【実例：Legal】提供されているConnectorと外部連携
+5. プレイブックを書き換えてみた
 
-「Legal」プラグインには、法務ナレッジの入出力に不可欠な以下のConnectorが標準装備されています。
+3章で紹介したプレイブック（`legal.local.md`）を実際にカスタマイズして、結果が変わるか試してみた。
 
-* 標準連携ツール： Slack, Box, Egnyte, Jira, Microsoft 365 (OneDrive/SharePoint)
+### やったこと
 
-応用ワークフロー例：Azure DevOpsとの連携（カスタム拡張）
+`.claude/legal.local.md` に以下の設定を追加した：
 
-標準のConnectorに加え、自社でカスタムMCPサーバーを用意することで、以下のような高度な自動化が可能です。
+```markdown
+# Legal Playbook Configuration
 
-1. 検知： Azure DevOpsのBoardに「新規契約案件」のチケットが作成される。
-2. 実行： Legalエージェントがチケット内容を解析し、Boxから関連ファイルを読み込んでドラフトレビューを開始。
-3. 同期： レビュー結果をAzure DevOpsのコメントへ自動投稿し、ステータスを「法務チェック中」に更新。
+## Limitation of Liability（責任制限）
+- Standard position: capped at $1M
+- Yellow (要確認): $1M〜$2M
+- Red (エスカレーション): $2M超 または uncapped
+```
+
+Claudeもプレイブックを認識している様子：
+
+<img width=100% alt="スクリーンショット 2026-02-04 15 48 05" src="https://github.com/user-attachments/assets/336e5c91-3593-4ed5-abcb-c9bad9a4dfd2" />
+
+### プレイブックあり vs なしの違い
+
+2章で最初に試したとき（プレイブック未設定）は、レポートに `Review Basis: Default Standards（ローカル設定なし）` と表示されていた。プレイブック設定後に同じNDAを再度食わせると、`Review Basis: Playbook + Default Standards` に変わり、損害賠償のチェック結果にプレイブックの基準が反映された：
+
+> Liability Cap | FLAG | $2M（プレイブック: $1M〜$2MはYellow）
+
+<img width=100% alt="スクリーンショット 2026-02-04 16 17 25" src="https://github.com/user-attachments/assets/8b14762b-eef1-44d3-814d-d72610c343d8" />
+
+<img width=100% alt="スクリーンショット 2026-02-04 16 18 26" src="https://github.com/user-attachments/assets/fdd832b7-e2c8-43a5-84b3-96fe438ae337" />
+
+プレイブックの基準がちゃんとレビューに反映されていることが確認できた。つまり `legal.local.md` に自社の判断基準を書くだけで、Claudeのレビュー基準を組織に合わせられる。
+
+### 出力のブレをどう抑えるか
+
+2章で触れた「出力フォーマットが毎回変わる」問題。これはSKILL.mdに出力テンプレートを追記することで改善できるはず。たとえば「レポートは必ずこの表形式で出力しろ」「セクションの順序はこうしろ」といった制約を書き足せば、出力は安定する方向に向かう。プラグインのカスタマイズは、判断基準だけでなく出力形式の統制にも使えるということだ。
 
 
 --------------------------------------------------------------------------------
 
 
-7. 組織への定着：SkillのGit管理と共有のベストプラクティス
+6. Connectorと外部連携の可能性
 
-Skillsを「個人のプロンプト」ではなく「組織の資産」として管理することが、AIトランスフォーメーション成功の鍵です。
+Legalプラグインの [`.mcp.json`](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/.mcp.json) には、以下のツールがデフォルトで接続先として定義されている：
 
-* Gitによるバージョン管理： プラグインをフォークし、SKILL.md をGitで管理します。CI/CDパイプラインを構築し、プロンプトの更新（業務ルールの変更）をレビュープロセスに乗せることで、ガバナンスを維持します。
-* プライベート・マーケットプレイスの構築： 組織独自の marketplace.json をGitHubの内部リポジトリにホストし、全社員が claude plugin marketplace add [internal-repo] を実行するだけで、社内標準の専門スキル（法務チェック、経理フロー等）を一括導入できる環境を構築します。
+| カテゴリ | プレースホルダー | デフォルト接続先 |
+|---------|----------------|----------------|
+| チャット | `~~chat` | Slack |
+| クラウドストレージ | `~~cloud storage` | Box, Egnyte |
+| オフィススイート | `~~office suite` | Microsoft 365 |
+| プロジェクト管理 | `~~project tracker` | Atlassian (Jira) |
+
+（[出典：CONNECTORS.md](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/CONNECTORS.md)）
+
+3章で触れた `~~category` プレースホルダーのおかげで、CommandやSkill側は特定のツール名に依存していない。たとえばSlackの代わりにTeamsを使いたければ、`.mcp.json` の接続先URLを差し替えるだけでいい。
+
+### カスタムConnectorの追加
+
+デフォルトにないツール（例：Azure DevOps）と連携したい場合は、自前でMCPサーバーを用意して `.mcp.json` に追加すればいい。たとえばこんなワークフローが組める：
+
+1. Azure DevOpsのBoardに「新規契約案件」のチケットが作成される
+2. Legalエージェントがチケット内容を読み取り、Boxから関連ファイルを取得してレビュー開始
+3. レビュー結果をAzure DevOpsのコメントに自動投稿、ステータスを「法務チェック中」に更新
+
+Connector自体はURLの設定にすぎないので、MCPサーバーさえ用意できれば何でもつなげる。
 
 
 --------------------------------------------------------------------------------
 
 
-8. 技術的考察：SaaS（Gemini API x Python x AWS）での再現
+7. 組織でプラグインを運用するなら
 
-本プラグインの「ローカルエージェント（Local Agent Execution）」という設計思想を、クラウドベースのSaaSとして再現する設計案を提示します。
+ここまでの話をまとめると、プラグインのカスタマイズは大きく3つ：
 
-アーキテクチャ設計
+1. **プレイブック（`legal.local.md`）**：自社の判断基準を定義する
+2. **SKILL.md**：出力フォーマットやドメイン知識を調整する
+3. **`.mcp.json`**：接続する外部ツールを差し替え・追加する
 
-* Infrastructure: AWS Lambda (Python / FastAPI)
-* Provider: Google Cloud Vertex AI / AI Studio (Gemini 1.5 Pro/Flash)
-* Workflow: ユーザーの入力をLambdaが受け取り、S3上の「Skill（Markdown）」をコンテキストとして動的取得。Gemini APIへ投入し、Function Callingで外部SaaSへ接続。
+どれもMarkdownかJSONの編集だけで完結する。ということは、これをGitで管理すればそのまま組織の資産になる。
 
-プロンプト移行の注意点（Claude vs. Gemini）
+### Gitで管理するメリット
 
-Claude用の指示をGemini APIに変換する際は、以下の最適化が必要です。
+- プレイブックの変更履歴が残る（「いつ、誰が、何の基準を変えたか」が追える）
+- SKILL.mdの更新をプルリクエストでレビューできる（業務ルール変更のガバナンス）
+- 社内の法務チーム全員が同じプレイブックを使える
 
-* 定義形式の変換： ClaudeのSkill（Markdown）は、GeminiではSystem InstructionsまたはDynamic RAGのコンテキストとしてマッピングする必要があります。
-* Tool Callingの厳格化： MCPのツール定義を、Geminiが要求する厳密なJSON Schema形式へ正確に変換する必要があります。
-* 推論特性の調整： Geminiは手順の遵守においてClaudeと異なる推論癖（出力の簡潔さなど）を持つため、Few-shotプロンプティングによる補強が有効です。
+### プライベートマーケットプレイスという選択肢
 
-結論
+CLI版では `claude plugin marketplace add` でGitHubリポジトリをマーケットプレイスとして登録できる。これを社内のプライベートリポジトリで運用すれば、自社カスタマイズ済みのプラグインを全社員に配布できる。
 
-「knowledge-work-plugins」の本質は、AIをブラウザの中だけの存在から、ローカルファイルや社内SaaSを直接操作し、専門知識に基づいて自律的に動く「実務遂行型エージェント」へと引き上げた点にあります。この「ローカルでの実行環境」は、企業のセキュリティガバナンスを遵守しつつ、利便性を最大化する極めて合理的なアーキテクチャといえるでしょう。
+```bash
+# 社内リポジトリをマーケットプレイスとして追加
+claude plugin marketplace add mycompany/legal-plugins
+
+# 社内カスタマイズ版をインストール
+claude plugin install legal
+```
+
+Markdownで書かれた業務ナレッジをGitで版管理して、CLIやCowork経由で社員に配る。プロンプトが個人の手元でバラバラに管理される状態を防げるので、かなり実用的だと思う。
+
+
+--------------------------------------------------------------------------------
+
+
+8. 他のLLMで同じことをやるなら
+
+ここまでの話はClaude前提だが、同じ設計思想は他のLLMでも再現できる。たとえばGemini API + AWS Lambdaで組む場合のイメージ：
+
+- **Skill（Markdown）** → S3に置いて、Lambdaがリクエスト時に動的に取得し、GeminiのSystem Instructionsに注入
+- **Command（ワークフロー）** → Lambdaのエンドポイントとして実装。手順をプロンプトに埋め込む
+- **Connector（外部連携）** → GeminiのFunction Callingで外部APIを呼ぶ
+
+ただし、Claudeの指示をそのまま他のLLMに移植すると精度が落ちることがある。いくつか注意点：
+
+- **Skillの形式**：ClaudeのMarkdown指示はGeminiではSystem InstructionsかRAGコンテキストにマッピングする必要がある
+- **ツール呼び出し**：MCPのツール定義を、Geminiが要求するJSON Schema形式に変換する必要がある
+- **推論の癖の違い**：Geminiは手順の遵守でClaudeと異なる振る舞いをすることがある。Few-shotで補強するのが有効
+
+要点は、knowledge-work-pluginsの設計パターン（手順と知識の分離、プレイブックによる組織カスタマイズ、プレースホルダーによるツール抽象化）自体はLLMに依存しないということ。Markdownで業務知識を構造化し、それをLLMに食わせるというアプローチは、どのプロバイダーでも応用できる。
+
+
+--------------------------------------------------------------------------------
+
+
+まとめ
+
+knowledge-work-pluginsの正体は、Markdownで書かれた業務マニュアルとノウハウ集だった。コードは1行もない。
+
+やっていることを整理すると：
+
+- **Command**（手順書）で「何をどの順番でやるか」を定義
+- **Skill**（ノウハウ集）で「どう判断するか」の知識を与える
+- **Connector**（接続設定）で外部ツールとつなぐ
+- **Playbook**（`legal.local.md`）で自社の基準にカスタマイズ
+
+これらを全部Gitで管理すれば、「ベテランの頭の中にある業務ノウハウをMarkdownに書き出して、AIに読ませて、バージョン管理する」という運用モデルが完成する。
+
+AIエージェント開発というと大げさに聞こえるが、実態は「業務を知っている人がMarkdownを書く」ことだった。エンジニアリングの問題というより、業務知識の棚卸しと構造化の問題。そう考えると、これは法務に限らず、どの職種でも同じアプローチで展開できるはずだ。
