@@ -1,6 +1,6 @@
 # Anthropic社「knowledge-work-plugins」から読み解く、特化型エージェントの導入・運用・開発（仮）
 
-1. 何が起きた
+## 1. 何が起きた
 
 Anthropic社がオープンソースで「anthropics/knowledge-work-plugins」を公開した。ざっくり言えば、Claudeを法務・財務・営業といった特定職種の実務エージェントに仕立てるためのプラグイン集だ。Claude Coworkでの利用が主な想定だが、Claude Code（CLI）でも使える。
 
@@ -24,7 +24,7 @@ Anthropic社がオープンソースで「anthropics/knowledge-work-plugins」�
 --------------------------------------------------------------------------------
 
 
-2. 実際にLegalプラグインを導入してみた
+## 2. 実際にLegalプラグインを導入してみた
 
 ここからは、実際にLegal（法務）プラグインをインストールして動かしてみた記録。Cowork（GUI）とClaude Code（CLI）の両方で試した。
 
@@ -79,7 +79,7 @@ Coworkのほうが導入自体はシンプルで、[claude.com/plugins/legal](ht
 --------------------------------------------------------------------------------
 
 
-3. プラグインの中身は「ただのMarkdown」だった
+## 3. プラグインの中身は「ただのMarkdown」だった
 
 リポジトリを開いて最初に驚いたのは、コードがほぼないこと。プラグインの実体は Command、Skill、Connector の3要素で構成されているのだが、どれもMarkdownかJSONで書かれているだけだ。Legalプラグインのディレクトリ構造を見ると一目瞭然：
 
@@ -217,7 +217,7 @@ SlackやBox、Jiraなどの外部ツールとの接続を担う。実体はル�
 --------------------------------------------------------------------------------
 
 
-4. Legalプラグインのコマンド一覧と、できること
+## 4. Legalプラグインのコマンド一覧と、できること
 
 前章でプラグインの構造がわかったところで、Legalプラグインに実際に入っているコマンドを一覧にしておく。
 
@@ -237,7 +237,7 @@ SlackやBox、Jiraなどの外部ツールとの接続を担う。実体はル�
 --------------------------------------------------------------------------------
 
 
-5. プレイブックを書き換えてみた
+## 5. プレイブックを書き換えてみた
 
 3章で紹介したプレイブック（`legal.local.md`）を実際にカスタマイズして、結果が変わるか試してみた。
 
@@ -278,7 +278,7 @@ Claudeもプレイブックを認識している様子：
 --------------------------------------------------------------------------------
 
 
-6. Connectorと外部連携の可能性
+## 6. Connectorと外部連携の可能性
 
 Legalプラグインの [`.mcp.json`](https://github.com/anthropics/knowledge-work-plugins/blob/main/legal/.mcp.json) には、以下のツールがデフォルトで接続先として定義されている：
 
@@ -307,7 +307,7 @@ Connector自体はURLの設定にすぎないので、MCPサーバーさえ用�
 --------------------------------------------------------------------------------
 
 
-7. 組織でプラグインを運用するなら
+## 7. 組織でプラグインを運用するなら
 
 ここまでの話をまとめると、プラグインのカスタマイズは大きく3つ：
 
@@ -341,27 +341,171 @@ Markdownで書かれた業務ナレッジをGitで版管理して、CLIやCowork
 --------------------------------------------------------------------------------
 
 
-8. 他のLLMで同じことをやるなら
+## 8. このノウハウをSaaSとして提供するなら
 
-ここまでの話はClaude前提だが、同じ設計思想は他のLLMでも再現できる。たとえばGemini API + AWS Lambdaで組む場合のイメージ：
+ここまで見てきたように、プラグインの実体は「Skill（ドメイン知識）」「Command（ワークフロー手順）」「Playbook（組織固有の基準）」のMarkdownだった。ということは、これらをAPIの裏側に組み込めば、Claude CoworkやClaude Codeを使わなくても同じことをWebサービスとして提供できる。
 
-- **Skill（Markdown）** → S3に置いて、Lambdaがリクエスト時に動的に取得し、GeminiのSystem Instructionsに注入
-- **Command（ワークフロー）** → Lambdaのエンドポイントとして実装。手順をプロンプトに埋め込む
-- **Connector（外部連携）** → GeminiのFunction Callingで外部APIを呼ぶ
+あえてGemini APIで実装してみることで、このプロンプト設計がClaude以外のLLMでも再現できるのか検証する狙いもある。
 
-ただし、Claudeの指示をそのまま他のLLMに移植すると精度が落ちることがある。いくつか注意点：
+プラグインの3要素がAPIのどこにマッピングされるかを整理するとこうなる：
 
-- **Skillの形式**：ClaudeのMarkdown指示はGeminiではSystem InstructionsかRAGコンテキストにマッピングする必要がある
-- **ツール呼び出し**：MCPのツール定義を、Geminiが要求するJSON Schema形式に変換する必要がある
-- **推論の癖の違い**：Geminiは手順の遵守でClaudeと異なる振る舞いをすることがある。Few-shotで補強するのが有効
+| プラグインの要素 | Gemini APIでの役割 | 配置先 |
+|---|---|---|
+| **Skill**（ドメイン知識） | System Instructionに埋め込む | サーバー側で固定 |
+| **Command**（ワークフロー手順） | ユーザーメッセージとして送る | サーバー側で固定 |
+| **Playbook**（組織固有の基準） | System Instructionに追加 | APIリクエストで受け取る |
 
-要点は、knowledge-work-pluginsの設計パターン（手順と知識の分離、プレイブックによる組織カスタマイズ、プレースホルダーによるツール抽象化）自体はLLMに依存しないということ。Markdownで業務知識を構造化し、それをLLMに食わせるというアプローチは、どのプロバイダーでも応用できる。
+### そのまま使えるのか？
+
+ただし、リポジトリの `.md` ファイルをそのままGemini APIに流し込むと問題がある。Claude Code / Cowork 固有の記述が含まれているからだ。調査したところ、主に以下の5箇所：
+
+| 問題 | 該当ファイル | 具体的な記述 | なぜ壊れるか |
+|------|------------|------------|------------|
+| ローカルファイル参照 | commands/, skills/ | `Look for ... playbook in local settings (e.g., legal.local.md)` | ファイルシステムがないのに「読め」と指示される。ハルシネーションの原因 |
+| ファイルアップロードUI | commands/ | `**File upload**: PDF, DOCX...` | API経由ではUIがない |
+| MCP/CLM連携 | commands/ | `If a CLM system is connected via MCP:` | MCP自体がGeminiに存在しない |
+| YAMLフロントマター | commands/, skills/ | `argument-hint:`, `name:` | Claude Codeプラグイン用のメタデータ |
+| スラッシュコマンド表記 | commands/ | `# /review-contract` | Geminiにはスラッシュコマンドがない |
+
+一方、サブエージェント呼び出しや `~~category` プレースホルダーはcommand/skill本文には含まれていなかった。問題箇所は限定的なので、Python側でパッチを当てれば実ファイルがそのまま使える。
+
+### コード例：実ファイル読み込み + パッチ
+
+「PDFの契約書」と「プレイブック（組織の判断基準）」を受け取り、契約レビュー結果を返すAPI。リポジトリをcloneして `legal/` ディレクトリを参照する構成。
+
+```python
+from fastapi import FastAPI, UploadFile, Form
+from google import genai
+from google.genai import types
+from pathlib import Path
+import re
+
+app = FastAPI()
+client = genai.Client()  # GOOGLE_API_KEY 環境変数を参照
+
+PLUGIN_DIR = Path("legal")  # git clone したリポジトリの legal/ を指定
+
+
+def load_md(path: Path) -> str:
+    """Markdownファイルを読み込み、YAMLフロントマターを除去する"""
+    text = path.read_text()
+    text = re.sub(r"^---\n.*?\n---\n*", "", text, flags=re.DOTALL)
+    return text.strip()
+
+
+def patch_for_api(text: str) -> str:
+    """Claude Code固有の記述をAPI利用向けに書き換える"""
+
+    # (1) ローカルファイル参照 → system instruction内のプレイブックを参照させる
+    #     最も危険な箇所。そのままだとLLMが存在しないファイルを読もうとする
+    text = re.sub(
+        r"Look for .*?local settings.*?\n(?:.*\n)*?.*configuration files\)\.?",
+        "system instructionに組織のプレイブックが含まれている場合、その基準を使用すること。",
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(
+        r"check for a configured playbook in the user's local settings.*",
+        "system instructionに組織のプレイブックが含まれているか確認すること。",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    # (2) ファイルアップロードUI → API前提の記述に
+    text = re.sub(r"- \*\*File upload\*\*:.*\n", "", text)
+    text = re.sub(r"- \*\*URL\*\*:.*\n", "", text)
+    text = re.sub(
+        r"- \*\*Pasted text\*\*:.*\n",
+        "契約書の内容は本メッセージに添付されている。\n",
+        text,
+    )
+
+    # (3) MCP/CLM連携セクションを除去（フォールバックはあるがノイズになる）
+    text = re.sub(
+        r"### Step 8: CLM Routing.*?(?=### Step|## |$)",
+        "",
+        text,
+        flags=re.DOTALL,
+    )
+
+    # (4) CONNECTORS.md参照を除去
+    text = re.sub(r"> If you see unfamiliar.*?CONNECTORS\.md\)\.?\n*", "", text)
+
+    # (5) スラッシュコマンド表記を除去
+    text = re.sub(r"^# /.*\n", "", text, flags=re.MULTILINE)
+    text = re.sub(r"## Invocation\n+```\n/.*?\n```\n*", "", text)
+
+    return text.strip()
+
+
+# ── Skill + Command を実ファイルから読み込み＆パッチ ──
+SKILL = patch_for_api(load_md(PLUGIN_DIR / "skills" / "contract-review" / "SKILL.md"))
+COMMAND = patch_for_api(load_md(PLUGIN_DIR / "commands" / "review-contract.md"))
+
+
+@app.post("/review")
+async def review_contract(
+    file: UploadFile,
+    playbook: str = Form(default=""),
+):
+    pdf_bytes = await file.read()
+
+    # Skill → system instruction / Playbook → system instructionに追加
+    system = SKILL
+    if playbook:
+        system += (
+            "\n\n## 組織のプレイブック（この基準を優先して判定すること）\n"
+            + playbook
+        )
+
+    # Command + PDF → contents としてまとめてAPIに投げる
+    response = client.models.generate_content(
+        model="gemini-2.0-flash",
+        config=types.GenerateContentConfig(
+            system_instruction=system,
+        ),
+        contents=[
+            types.Part.from_bytes(
+                data=pdf_bytes,
+                mime_type="application/pdf",
+            ),
+            COMMAND,
+        ],
+    )
+
+    return {"review": response.text}
+```
+
+### 何をやっているか
+
+処理の流れは3段階：
+
+**起動時（ファイル読み込み）：**
+1. `load_md()` でリポジトリの `.md` ファイルを読み込み、YAMLフロントマターを除去
+2. `patch_for_api()` でClaude Code固有の5箇所を書き換え
+
+**リクエスト時（API呼び出し）：**
+3. パッチ済みの **SKILL** をSystem Instructionに設定し、リクエストの **Playbook** があれば追加
+4. パッチ済みの **COMMAND** とPDFをcontentsとしてGemini APIに送信
+
+ポイントは、リポジトリの `.md` ファイルをそのまま使っていること。ドメイン知識（SKILL.md）やワークフロー手順（command .md）の本体には手を入れず、Claude Code固有の「接続部分」だけをPython側でパッチしている。プラグインが更新されたら `git pull` するだけで最新のノウハウが反映される。
+
+### SaaSとして拡張するなら
+
+この最小構成をベースに拡張するとしたら：
+
+- **Skill/Commandの切り替え**：エンドポイントを `/review`（契約レビュー）、`/triage-nda`（NDAトリアージ）のように分け、`PLUGIN_DIR` から異なる `.md` ファイルを読み込む
+- **Playbookの永続化**：組織ごとのプレイブックをDBに保存し、APIキーで自動適用
+- **出力の安定化**：`response_mime_type: "application/json"` でJSON出力を強制する
+- **LLMの差し替え**：`model="gemini-2.0-flash"` を変えるだけで別モデルに切り替えられる。`.md` ファイルはそのまま
+
+ビジネスロジックの大部分がリポジトリの `.md` ファイルに収まっているので、SaaS化しても機能追加の主な作業は「Markdownを書く（またはAnthropicの更新を取り込む）」ことになる。
 
 
 --------------------------------------------------------------------------------
 
 
-まとめ
+## まとめ
 
 knowledge-work-pluginsの正体は、Markdownで書かれた業務マニュアルとノウハウ集だった。コードは1行もない。
 
